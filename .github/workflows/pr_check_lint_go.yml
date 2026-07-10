@@ -53,8 +53,22 @@ jobs:
         run: |
           git config --global url.https://github:$GITHUB_TOKEN@github.com/.insteadOf https://github.com/
           make download
+      - name: Set mockery-action version
+        id: set_mockery_version
+        run: |
+          GO_VERSION="${{ inputs.go-version }}"
+          MINOR=$(echo "$GO_VERSION" | cut -d. -f2)
+          if [[ "$MINOR" -ge 26 ]]; then
+            echo "version=v3" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=v2" >> "$GITHUB_OUTPUT"
+          fi
       - name: Install mockery
+        if: steps.set_mockery_version.outputs.version == 'v2'
         run: go install github.com/vektra/mockery/v2@v2.53.2
+      - name: Install mockery
+        if: steps.set_mockery_version.outputs.version == 'v3'
+        run: go install github.com/vektra/mockery/v3@v3.7.1
       - name: Generate Mocks
         run: make mocks
       - name: Set golangci-lint-action version
