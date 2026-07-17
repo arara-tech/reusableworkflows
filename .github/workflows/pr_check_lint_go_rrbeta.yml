@@ -44,8 +44,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ steps.generate_token.outputs.token }}
         run: |
-          gh api octocat       
-      - name: Run tests
+          gh api octocat
+      - name: Download docs artifacts from build job
+        uses: actions/download-artifact@v4
+        with:
+          name: docs-files
+          path: docs/   
+      - name: Download dependencies
         env:
           GOPRIVATE: github.com/arara-tech
           GITHUB_TOKEN: ${{ steps.generate_token.outputs.token }}
@@ -53,11 +58,6 @@ jobs:
         run: |
           git config --global url.https://github:$GITHUB_TOKEN@github.com/.insteadOf https://github.com/
           make download
-      - name: Download docs artifacts from build job
-        uses: actions/download-artifact@v4
-        with:
-          name: docs-files
-          path: docs/
       - name: Set mockery-action version
         id: set_mockery_version
         run: |
